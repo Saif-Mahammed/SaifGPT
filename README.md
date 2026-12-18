@@ -1,25 +1,17 @@
-# SaifGpt Application
+# SaifGPT
 
-About Me
----------
-I am Saif, a passionate developer working for Dignity of Noble company. With a deep love for coding, programming, and hacking, I can talk about these topics for hours. Sauron is not only a character of interest but also a hero I look up to.
+A local conversational experiment by Saif Mahammed. The redesigned interface supports arithmetic, jokes, facts, and riddles. It is a rule-based assistant, not a general-purpose language model. Messages stay in page memory; no chat request is sent to a server.
 
-Project Overview
-----------------
-SaifGpt is a cutting-edge project that embodies excellence in coding and user experience. With a focus on crafting a seamless and efficient application, I prioritize good UI and great UX. The code is meticulously designed to work correctly, ensuring optimal performance.
+## Run
 
-Features
---------
-- **Intelligent Chat:** SaifGpt leverages advanced language models to provide intelligent and context-aware responses.
-- **Sauron Integration:** Drawing inspiration from Sauron, the application is designed to be powerful and all-encompassing.
-- **Autonomous Functionality:** The project is built with the philosophy that everything should work on its own, reducing the need for constant manual intervention.
+Use Node.js 24 (`nvm use`), then `npm ci` and `npm run dev`.
 
-Getting Started
----------------
-Follow these steps to get SaifGpt up and running:
+Check `npm test`, `npm run lint`, and `npm run build`. Deploy the `dist` output. `vercel.json` configures the Vite build and basic response headers. No API credentials are required.
 
-1. **Clone the Repository:**
-   ```bash
-   git clone https://github.com/your-username/SaifGpt.git
-   npm install or yarn install
-   npm run dev or yarn dev
+## Behavior
+
+Arithmetic uses a bounded parser without eval or dynamic JavaScript execution. It supports signed decimals, parentheses, precedence, and right-associative powers. Invalid syntax, division by zero, and non-finite results return explanatory errors. Unsupported questions are identified explicitly instead of returning fabricated capability claims.
+
+Conversations can be cleared with New conversation. Responses can be copied when browser clipboard access is available. Enter sends; Shift+Enter inserts a newline. Mobile layout, keyboard focus, IME composition, and reduced motion are supported.
+
+The original experimental datasets remain in `src/AI` for preservation; the redesigned interface uses `src/lib/assistant.js`. This repository originally tracked generated dependencies; do not commit local node_modules or dist changes. Production installation must use the lockfile.

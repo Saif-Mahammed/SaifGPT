@@ -1,125 +1,16 @@
-import React, { useState, useEffect } from "react";
-import "./index.css";
-import gptLogo from "./assets/chatgpt.svg";
-import addBtn from "./assets/creator.svg";
-import messageIcon from "./assets/message.svg";
-import sendBtn from "./assets/send.svg";
-import user from "./assets/man.svg";
-import gptImg from "./assets/chatgptLogo.svg";
-import aiFunction from "./AI/Ai";
-
-const TypingEffect = ({ text }) => {
-  const [displayedText, setDisplayedText] = useState("");
-
-  useEffect(() => {
-    let currentText = "";
-    const intervalId = setInterval(() => {
-      currentText = text.slice(0, currentText.length + 1);
-      setDisplayedText(currentText);
-
-      if (currentText === text) {
-        clearInterval(intervalId);
-      }
-    }, 18);
-
-    return () => clearInterval(intervalId);
-  }, [text]);
-
-  return <>{displayedText}</>;
-};
-
-const App = () => {
-  const [input, setInput] = useState("");
-  const [chats, setChats] = useState([]);
-
-  const handleInputChange = (event) => {
-    setInput(event.target.value);
-  };
-
-  const handleSend = async () => {
-    if (input.trim() !== "") {
-      const response = await aiFunction(input);
-
-      setChats((prevChats) => [
-        ...prevChats,
-        { type: "user", text: input },
-        { type: "bot", text: response },
-      ]);
-
-      setInput("");
-    }
-  };
-
-  const handleKeyPress = (event) => {
-    if (event.key === "Enter") {
-      handleSend();
-    }
-  };
-
-  return (
-    <div className="App">
-      <div className="sidebar">
-        <div className="upperSide">
-          <div className="upperSideTop">
-            <img src={gptLogo} alt="logo" className="logo" />
-            <span className="brand">SaifGPT</span>
-          </div>
-          <button
-            className="midBtn"
-            onClick={() =>
-              window.open("https://saifportfolio.vercel.app", "_blank")
-            }
-          >
-            <img src={addBtn} alt="new cons" className="addBtn" />
-            Creator Info
-          </button>
-          <div className="upperSideBottom">
-            <button className="query">
-              <img src={messageIcon} alt="Query" />
-              Creator Saif .M
-            </button>
-          </div>
-        </div>
-      </div>
-      <div className="main">
-        <div className="chats">
-          {chats.map((chat, index) => (
-            <div key={index} className={`chat ${chat.type}`}>
-              <img
-                className="chatimg"
-                src={chat.type === "user" ? user : gptImg}
-                alt=""
-              />
-              <p className="txt">
-                {chat.type === "user" ? (
-                  chat.text
-                ) : (
-                  <TypingEffect text={chat.text} />
-                )}
-              </p>
-            </div>
-          ))}
-        </div>
-        <div className="chatFooter">
-          <div className="inp">
-            <input
-              type="text"
-              placeholder="Ask me any question!"
-              value={input}
-              onChange={handleInputChange}
-              onKeyPress={handleKeyPress}
-            />
-            <button className="send" onClick={handleSend}>
-              <img src={sendBtn} alt="send" />
-            </button>
-          </div>
-          <p>
-            SaifGpt can make mistakes. Consider checking important information.
-          </p>
-        </div>
-      </div>
-    </div>
-  );
-};
-
-export default App;
+import { useState, useRef, useEffect } from 'react';
+import { createAssistant } from './lib/assistant.js';
+import '@fontsource-variable/manrope';
+import './index.css';
+const prompts=[['Work it out','Calculate (24 + 16) / 5'],['A little curiosity','Share a fun fact'],['Make me smile','Tell me a joke'],['A small challenge','Give me a riddle']];
+export default function App(){
+  const assistant=useRef(createAssistant());const bottom=useRef(null),field=useRef(null);
+  const [input,setInput]=useState(''),[messages,setMessages]=useState([]),[copied,setCopied]=useState(null);
+  const copyTimer=useRef(null);
+  useEffect(()=>{bottom.current?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'end'});},[messages]);
+  useEffect(()=>()=>clearTimeout(copyTimer.current),[]);
+  const send=(value=input)=>{const text=value.trim();if(!text||text.length>2000)return;const answer=assistant.current(text);setMessages(previous=>[...previous,{role:'user',text},{role:'assistant',text:answer}]);setInput('');field.current?.focus();};
+  const reset=()=>{setMessages([]);setInput('');assistant.current=createAssistant();field.current?.focus();};
+  const copy=async(text,index)=>{try{await navigator.clipboard.writeText(text);setCopied(index);clearTimeout(copyTimer.current);copyTimer.current=setTimeout(()=>setCopied(null),1800);}catch{setCopied('failed');}};
+  return <div className="workspace"><aside className="sidebar"><a className="brand" href="/">saif<span>gpt.</span></a><p className="side-caption">A little room for curiosity.</p><button className="new-chat" onClick={reset}>＋ New conversation</button><div className="side-section"><span>Try something</span>{prompts.map(([name,prompt])=><button key={name} onClick={()=>send(prompt)}>{name}<span>↗</span></button>)}</div><div className="side-bottom"><div className="author-mark">s.</div><div><strong>Made by Saif Mahammed</strong><a href="https://www.saifm.pro" target="_blank" rel="noopener noreferrer">Explore my work ↗</a></div></div></aside><main className="chat-main"><header><span><i/>Local assistant</span><a href="https://www.saifm.pro" target="_blank" rel="noopener noreferrer">By Saif ↗</a><button className="mobile-reset" onClick={reset}>New chat ＋</button></header><div className="conversation">{messages.length===0?<section className="welcome"><div className="welcome-symbol" aria-hidden="true">✳</div><p>SaifGPT / A conversational experiment</p><h1>A question.<br/>A spark.<br/>Let’s see where it goes.</h1><p className="intro">A small assistant for calculations, facts, jokes, and the occasional riddle. Built to be simple. Made to be explored.</p><div className="suggestions">{prompts.map(([name,prompt])=><button key={name} onClick={()=>send(prompt)}><strong>{name}</strong><span>{prompt} ↗</span></button>)}</div></section>:<div role="log" aria-label="Conversation" aria-live="polite" className="message-list">{messages.map((message,index)=><article className={'message '+message.role} key={index}><span className="avatar" aria-hidden="true">{message.role==='user'?'You':'s.'}</span><div><strong>{message.role==='user'?'You':'SaifGPT'}</strong><p>{message.text}</p>{message.role==='assistant'&&<button className="copy" onClick={()=>copy(message.text,index)}>{copied===index?'Copied ✓':'Copy response'}</button>}</div></article>)}</div>}<div ref={bottom}/></div><div className="composer-wrap"><form onSubmit={event=>{event.preventDefault();send();}}><label className="sr-only" htmlFor="prompt">Your message</label><textarea ref={field} id="prompt" rows={2} value={input} maxLength={2000} onChange={event=>setInput(event.target.value)} onKeyDown={event=>{if(event.key==='Enter'&&!event.shiftKey&&!event.nativeEvent.isComposing){event.preventDefault();send();}}} placeholder="Ask a question, try a calculation…"/><div className="composer-bottom"><span>{input.length}/2000 <span className="keyboard-hint">· Shift + Enter for a new line</span></span><button type="submit" disabled={!input.trim()} aria-label="Send message">↑</button></div></form><p className="privacy">Rule-based, not a language model. Your messages stay in this page. <span role="status">{copied==='failed'?'Copy is unavailable in this browser. Select the response text instead.':''}</span></p></div></main></div>;
+}
